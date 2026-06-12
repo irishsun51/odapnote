@@ -29,7 +29,13 @@ async function taxonomyText(courseName: string): Promise<string> {
   return data as string
 }
 
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   try {
     const { photoBase64, mime, courseName } = await req.json()
     const taxonomy = await taxonomyText(courseName)
@@ -53,11 +59,11 @@ ${taxonomy}`
         }),
       },
     )
-    if (!res.ok) return new Response(await res.text(), { status: res.status })
+    if (!res.ok) return new Response(await res.text(), { status: res.status, headers: CORS })
     const body = await res.json()
     const text = body.candidates[0].content.parts[0].text
-    return new Response(text, { headers: { 'content-type': 'application/json' } })
+    return new Response(text, { headers: { ...CORS, 'content-type': 'application/json' } })
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500 })
+    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: CORS })
   }
 })
