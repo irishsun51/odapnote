@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react'
-import Cropper from 'react-easy-crop'
+import { useRef, useState } from 'react'
+import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { compressImage } from '../lib/image'
@@ -25,10 +26,10 @@ async function cropToBlob(src: string, area: CropArea) {
 
 export default function Register() {
   const nav = useNavigate()
+  const imgRef = useRef<HTMLImageElement>(null)
   const [src, setSrc] = useState<string | null>(null)
-  const [crop, setCrop] = useState({ x: 0, y: 0 })
-  const [zoom, setZoom] = useState(1)
-  const [area, setArea] = useState<CropArea | null>(null)
+  const [crop, setCrop] = useState<Crop>({ unit: '%', x: 0, y: 0, width: 100, height: 100 })
+  const [pixel, setPixel] = useState<PixelCrop | null>(null)
   const [photo, setPhoto] = useState<Blob | null>(null)
   const [result, setResult] = useState<ClassifyResult | null>(null)
   const [chosen, setChosen] = useState<Candidate | null>(null)
@@ -44,12 +45,24 @@ export default function Register() {
   })
   const [workbookId, setWorkbookId] = useState<string>(() => localStorage.getItem('lastWorkbook') ?? '')
 
-  const onCropDone = useCallback(async () => {
-    if (!src || !area) return
+  async function onCropDone() {
+    if (!src) return
     setBusy(true)
     try {
-      const cropped = await cropToBlob(src, area)
-      const small = await compressImage(cropped)
+      const img = imgRef.current
+      let blob: Blob
+      const cropped = img && pixel && pixel.width > 1
+        && (pixel.width < img.width - 2 || pixel.height < img.height - 2)
+      if (cropped && img && pixel) {
+        const sx = img.naturalWidth / img.width
+        const sy = img.naturalHeight / img.height
+        blob = await cropToBlob(src, {
+          x: pixel.x * sx, y: pixel.y * sy, width: pixel.width * sx, height: pixel.height * sy,
+        })
+      } else {
+        blob = await (await fetch(src)).blob()
+      }
+      const small = await compressImage(blob)
       setPhoto(small)
       const r = await classifyPhoto(small, '공통수학1')
       setResult(r)
@@ -59,7 +72,7 @@ export default function Register() {
     } finally {
       setBusy(false)
     }
-  }, [src, area])
+  }
 
   async function save() {
     if (!photo || !result || !chosen || !workbookId) return
@@ -94,17 +107,14 @@ export default function Register() {
   if (!result)
     return (
       <div className="p-4">
-        <p className="mb-2 text-sm text-gray-500">문제 부분만 담기게 잘라주세요</p>
-        <div className="relative h-96">
-          <Cropper
-            image={src} crop={crop} zoom={zoom}
-            aspect={4 / 3}
-            onCropChange={setCrop} onZoomChange={setZoom}
-            onCropComplete={(_a, px) => setArea(px)}
-          />
-        </div>
+        <p className="mb-2 text-sm text-gray-500">
+          이대로 분류해도 되고, 모서리를 끌어서 문제 부분만 남겨도 돼요
+        </p>
+        <ReactCrop crop={crop} onChange={(_px, pct) => setCrop(pct)} onComplete={setPixel}>
+          <img ref={imgRef} src={src} alt="촬영한 문제" className="max-h-[28rem] w-full object-contain" />
+        </ReactCrop>
         <button disabled={busy} onClick={onCropDone} className="mt-4 w-full rounded-xl bg-black py-3 text-white">
-          {busy ? 'AI 분류 중...' : '잘라서 분류'}
+          {busy ? 'AI 분류 중...' : '분류하기'}
         </button>
       </div>
     )
