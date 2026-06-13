@@ -18,15 +18,48 @@ export default function Home() {
       return data as unknown as ProblemRow[]
     },
   })
+  const list = data ?? []
   return (
-    <div className="space-y-3 p-4">
-      <div className="flex gap-2">
-        <button onClick={() => setTab('active')} className={`rounded-full border px-4 py-1 ${tab === 'active' ? 'bg-black text-white' : ''}`}>진행중</button>
-        <button onClick={() => setTab('cleared')} className={`rounded-full border px-4 py-1 ${tab === 'cleared' ? 'bg-black text-white' : ''}`}>클리어</button>
+    <div className="mx-auto min-h-screen max-w-md">
+      <header className="px-5 pb-1 pt-7">
+        <h1 className="text-2xl font-bold tracking-tight text-stone-800">오답노트</h1>
+        <p className="mt-1 text-sm text-stone-400">틀린 문제를 다시 내 것으로</p>
+      </header>
+
+      <div className="px-5 pt-3">
+        <div className="inline-flex rounded-full bg-stone-200/60 p-1">
+          <button
+            onClick={() => setTab('active')}
+            className={`rounded-full px-5 py-1.5 text-sm font-medium transition ${tab === 'active' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
+          >
+            진행중
+          </button>
+          <button
+            onClick={() => setTab('cleared')}
+            className={`rounded-full px-5 py-1.5 text-sm font-medium transition ${tab === 'cleared' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
+          >
+            클리어
+          </button>
+        </div>
       </div>
-      {(data ?? []).map((p) => <ProblemCard key={p.id} p={p} />)}
-      {(data ?? []).length === 0 && <p className="py-12 text-center text-gray-400">아직 등록된 문제가 없어요</p>}
-      <Link to="/register" className="fixed bottom-6 right-6 flex h-16 w-16 items-center justify-center rounded-full bg-black text-3xl text-white">+</Link>
+
+      <div className="space-y-2.5 px-5 pb-28 pt-4">
+        {list.map((p) => <ProblemCard key={p.id} p={p} />)}
+        {list.length === 0 && (
+          <div className="flex flex-col items-center gap-2 py-24 text-center">
+            <span className="text-4xl">{tab === 'active' ? '🌱' : '🎉'}</span>
+            <p className="text-stone-400">{tab === 'active' ? '아직 등록된 문제가 없어요' : '클리어한 문제가 없어요'}</p>
+          </div>
+        )}
+      </div>
+
+      <Link
+        to="/register"
+        aria-label="문제 등록"
+        className="fixed bottom-7 right-6 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-3xl font-light leading-none text-white shadow-lg shadow-brand-600/30 transition active:scale-95"
+      >
+        +
+      </Link>
     </div>
   )
 }
