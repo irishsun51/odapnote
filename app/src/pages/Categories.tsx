@@ -1,43 +1,49 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { buildCourseTree, type CurNode, type TreeNode } from '../lib/curriculum'
+import { buildSubjectTree, type Counts, type CurNode, type TreeNode } from '../lib/curriculum'
 
-const COURSE = '공통수학1'
+const SUBJECT = '수학'
 
-function CountBadge({ node }: { node: TreeNode }) {
-  if (node.count === 0) return <span className="text-sm text-stone-300">0</span>
+function Count({ node }: { node: TreeNode }) {
+  if (node.total === 0) return null
+  const cls = node.active > 0 ? 'text-rose-500' : 'text-stone-400'
   return (
     <Link
       to={`/category/${node.id}`}
-      className="rounded-full bg-rose-50 px-2 py-0.5 text-sm font-semibold text-rose-500"
+      onClick={(e) => e.stopPropagation()}
+      className={`shrink-0 text-sm font-semibold ${cls}`}
     >
-      {node.count}
+      ({node.active}/{node.total})
     </Link>
   )
 }
 
 function Row({ node, depth }: { node: TreeNode; depth: number }) {
-  const [open, setOpen] = useState(depth === 0)
   const hasKids = node.children.length > 0
-  const isFine = node.level === 'fine'
-  const nav = useNavigate()
+  // 오답(진행중)이 있는 가지는 기본 펼침 — 어디에 밀린 오답이 있는지 바로 보이게
+  const [open, setOpen] = useState(node.level !== 'fine' && node.active > 0)
+  const isCourse = node.level === 'course'
 
   return (
-    <div>
+    <div className={isCourse ? 'mt-1 border-t border-stone-100 pt-1 first:mt-0 first:border-0' : ''}>
       <div
-        className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 active:bg-stone-50"
-        style={{ paddingLeft: 8 + depth * 16 }}
-        onClick={() => (isFine ? node.count > 0 && nav(`/category/${node.id}`) : setOpen((o) => !o))}
+        className="flex items-center gap-1 rounded-lg px-2 py-2 active:bg-stone-50"
+        style={{ paddingLeft: 8 + depth * 20 }}
+        onClick={() => hasKids && setOpen((o) => !o)}
       >
-        <span className="flex min-w-0 items-center gap-1">
-          {hasKids && <span className="text-stone-400">{open ? '▾' : '▸'}</span>}
-          <span className={`truncate ${depth === 0 ? 'font-semibold text-stone-800' : 'text-stone-700'}`}>
-            {node.name}
-          </span>
+        <span className="w-4 shrink-0 text-center text-stone-400">
+          {hasKids ? (open ? '▾' : '▸') : ''}
         </span>
-        <CountBadge node={node} />
+        <span
+          className={`truncate ${
+            isCourse ? 'text-base font-bold text-stone-800' : depth === 1 ? 'font-semibold text-stone-800' : 'text-stone-700'
+          }`}
+        >
+          {node.name}
+        </span>
+        <Count node={node} />
       </div>
       {open && hasKids && node.children.map((c) => <Row key={c.id} node={c} depth={depth + 1} />)}
     </div>
@@ -52,18 +58,21 @@ export default function Categories() {
       (await supabase.from('curriculum_nodes').select('id,parent_id,level,name,sort')).data as CurNode[],
   })
   const { data: counts } = useQuery({
-    queryKey: ['active-counts'],
+    queryKey: ['node-counts'],
     queryFn: async () => {
-      const { data } = await supabase.from('problems').select('fine_node_id').eq('status', 'active')
-      const map: Record<string, number> = {}
-      for (const r of (data ?? []) as { fine_node_id: string | null }[]) {
-        if (r.fine_node_id) map[r.fine_node_id] = (map[r.fine_node_id] ?? 0) + 1
+      const { data } = await supabase.from('problems').select('fine_node_id, status')
+      const map: Record<string, Counts> = {}
+      for (const r of (data ?? []) as { fine_node_id: string | null; status: string }[]) {
+        if (!r.fine_node_id) continue
+        const c = (map[r.fine_node_id] ??= { active: 0, total: 0 })
+        c.total++
+        if (r.status === 'active') c.active++
       }
       return map
     },
   })
 
-  const tree = nodes && counts ? buildCourseTree(nodes, counts, COURSE) : []
+  const tree = nodes && counts ? buildSubjectTree(nodes, counts, SUBJECT) : []
 
   return (
     <div className="mx-auto min-h-screen max-w-md">
@@ -71,7 +80,7 @@ export default function Categories() {
         <Link to="/" className="text-stone-400">←</Link>
         <div>
           <h1 className="text-xl font-bold tracking-tight text-stone-800">단원별 오답</h1>
-          <p className="text-xs text-stone-400">{COURSE} · 숫자를 누르면 목록</p>
+          <p className="text-xs text-stone-400">(진행중/전체) · 숫자를 누르면 목록</p>
         </div>
       </header>
       <div className="px-3 pb-24">

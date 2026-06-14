@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
 import TodayCard from '../components/TodayCard'
 import TreeIcon from '../components/TreeIcon'
+import HeartIcon from '../components/HeartIcon'
 
 export default function Home() {
   const [tab, setTab] = useState<'active' | 'cleared'>('active')
@@ -13,9 +14,10 @@ export default function Home() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('problems')
-        .select('id, photo_path, status, created_at, fine:fine_node_id(name, parent:parent_id(name)), attempts(result)')
+        .select('id, photo_path, status, created_at, favorited_at, fine:fine_node_id(name, parent:parent_id(name)), attempts(result)')
         .eq('status', tab === 'active' ? 'active' : 'cleared')
         .order('created_at', { ascending: false })
+        .limit(30)
       if (error) throw error
       return data as unknown as ProblemRow[]
     },
@@ -47,13 +49,22 @@ export default function Home() {
             클리어
           </button>
         </div>
-        <Link
-          to="/categories"
-          aria-label="단원별 오답"
-          className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-400 active:bg-sky-100"
-        >
-          <TreeIcon className="h-5 w-5" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/favorites"
+            aria-label="즐겨찾기"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-400 active:bg-rose-100"
+          >
+            <HeartIcon className="h-5 w-5" />
+          </Link>
+          <Link
+            to="/categories"
+            aria-label="단원별 오답"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-400 active:bg-sky-100"
+          >
+            <TreeIcon className="h-5 w-5" />
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-2.5 px-5 pb-28 pt-4">

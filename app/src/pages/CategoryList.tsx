@@ -2,9 +2,9 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
-import { buildCourseTree, findNode, collectFineIds, pathNames, type CurNode } from '../lib/curriculum'
+import { buildSubjectTree, findNode, collectFineIds, pathNames, type CurNode } from '../lib/curriculum'
 
-const COURSE = '공통수학1'
+const SUBJECT = '수학'
 
 export default function CategoryList() {
   const { nodeId = '' } = useParams()
@@ -16,7 +16,7 @@ export default function CategoryList() {
       (await supabase.from('curriculum_nodes').select('id,parent_id,level,name,sort')).data as CurNode[],
   })
 
-  const tree = nodes ? buildCourseTree(nodes, {}, COURSE) : []
+  const tree = nodes ? buildSubjectTree(nodes, {}, SUBJECT) : []
   const node = findNode(tree, nodeId)
   const fineIds = node ? collectFineIds(node) : []
   const path = nodes ? pathNames(nodes, nodeId) : []
@@ -27,7 +27,7 @@ export default function CategoryList() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('problems')
-        .select('id, photo_path, status, created_at, fine:fine_node_id(name, parent:parent_id(name)), attempts(result)')
+        .select('id, photo_path, status, created_at, favorited_at, fine:fine_node_id(name, parent:parent_id(name)), attempts(result)')
         .eq('status', 'active')
         .in('fine_node_id', fineIds)
         .order('created_at', { ascending: false })

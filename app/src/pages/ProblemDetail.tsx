@@ -3,6 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useSignedUrl } from '../components/ProblemCard'
+import TreeIcon from '../components/TreeIcon'
+import HeartIcon from '../components/HeartIcon'
+import { pathNames, type CurNode } from '../lib/curriculum'
 
 const REASONS = ['계산실수', '개념부족', '문제이해X', '시간부족']
 
@@ -35,8 +38,16 @@ export default function ProblemDetail() {
       return data
     },
   })
+  const { data: nodes } = useQuery({
+    queryKey: ['curriculum'],
+    staleTime: Infinity,
+    queryFn: async () =>
+      (await supabase.from('curriculum_nodes').select('id,parent_id,level,name,sort')).data as CurNode[],
+  })
   const url = useSignedUrl(p?.photo_path ?? '')
   if (!p) return null
+  const path = nodes ? pathNames(nodes, p.fine_node_id) : []
+  const label = path.length ? path.join(' > ') : (p.fine?.name ?? '분류 대기')
   const attempts = [...((p.attempts ?? []) as AttemptRow[])].sort((a, b) => a.tried_at.localeCompare(b.tried_at))
 
   async function saveAttempt() {
@@ -47,6 +58,16 @@ export default function ProblemDetail() {
     setReasons([])
     setMemo('')
     qc.invalidateQueries({ queryKey: ['problem', id] })
+    qc.invalidateQueries({ queryKey: ['problems'] })
+  }
+
+  async function toggleFav() {
+    await supabase
+      .from('problems')
+      .update({ favorited_at: p?.favorited_at ? null : new Date().toISOString() })
+      .eq('id', id)
+    qc.invalidateQueries({ queryKey: ['problem', id] })
+    qc.invalidateQueries({ queryKey: ['favorites'] })
     qc.invalidateQueries({ queryKey: ['problems'] })
   }
 
@@ -61,22 +82,30 @@ export default function ProblemDetail() {
 
   return (
     <div className="space-y-4 p-4">
+      <header className="flex items-center gap-3 pt-2">
+        <button onClick={() => nav(-1)} aria-label="뒤로" className="text-2xl leading-none text-stone-400">←</button>
+        <h1 className="flex-1 text-xl font-bold tracking-tight text-stone-800">오답 상세</h1>
+        <button
+          onClick={toggleFav}
+          aria-label={p.favorited_at ? '즐겨찾기 해제' : '즐겨찾기'}
+          className={`p-1 ${p.favorited_at ? 'text-rose-400' : 'text-stone-300'}`}
+        >
+          <HeartIcon filled={!!p.favorited_at} className="h-6 w-6" />
+        </button>
+      </header>
       <div className="relative" onClick={() => setRevealed(true)}>
         <img src={url ?? ''} alt="문제 사진" className={`w-full rounded-xl ${p.has_solution_in_photo && !revealed ? 'blur-lg' : ''}`} />
         {p.has_solution_in_photo && !revealed && (
           <p className="absolute inset-0 flex items-center justify-center font-medium">풀이 포함 — 탭해서 보기</p>
         )}
       </div>
-      <p className="font-medium">
-        {p.fine?.parent?.name} &gt; {p.fine?.name}
-        {p.answer_text && ` · 정답 ${p.answer_text}`}
-      </p>
-      {p.ocr_text && (
-        <details>
-          <summary className="text-sm text-gray-500">전사 보기</summary>
-          <p className="text-sm">{p.ocr_text}</p>
-        </details>
-      )}
+      <div className="flex items-center gap-1.5 font-medium text-stone-800">
+        <TreeIcon className="h-4 w-4 shrink-0 text-sky-400" />
+        <span>
+          {label}
+          {p.answer_text && ` · 정답 ${p.answer_text}`}
+        </span>
+      </div>
 
       <div className="space-y-1 border-l-2 pl-3">
         {attempts.map((a) => (

@@ -4,6 +4,7 @@ import Register from './pages/Register'
 import ProblemDetail from './pages/ProblemDetail'
 import Categories from './pages/Categories'
 import CategoryList from './pages/CategoryList'
+import Favorites from './pages/Favorites'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <Route path="/problem/:id" element={<ProblemDetail />} />
       <Route path="/categories" element={<Categories />} />
       <Route path="/category/:nodeId" element={<CategoryList />} />
+      <Route path="/favorites" element={<Favorites />} />
     </Routes>
   )
 }

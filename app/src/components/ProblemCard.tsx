@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { wrongCount } from '../lib/generations'
 import { supabase } from '../lib/supabase'
+import HeartIcon from './HeartIcon'
 
 export interface ProblemRow {
   id: string
   photo_path: string
   status: string
   created_at: string
+  favorited_at: string | null
   fine: { name: string; parent: { name: string } | null } | null
   attempts: { result: string }[]
 }
@@ -25,6 +27,21 @@ export function useSignedUrl(path: string) {
 export default function ProblemCard({ p }: { p: ProblemRow }) {
   const url = useSignedUrl(p.photo_path)
   const n = wrongCount(p.attempts)
+  const qc = useQueryClient()
+  const fav = !!p.favorited_at
+
+  async function toggleFav(e: React.MouseEvent) {
+    e.preventDefault()
+    e.stopPropagation()
+    await supabase
+      .from('problems')
+      .update({ favorited_at: fav ? null : new Date().toISOString() })
+      .eq('id', p.id)
+    qc.invalidateQueries({ queryKey: ['problems'] })
+    qc.invalidateQueries({ queryKey: ['favorites'] })
+    qc.invalidateQueries({ queryKey: ['category-list'] })
+  }
+
   return (
     <Link
       to={`/problem/${p.id}`}
@@ -38,9 +55,18 @@ export default function ProblemCard({ p }: { p: ProblemRow }) {
           {new Date(p.created_at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}
         </p>
       </div>
-      {p.status === 'cleared'
-        ? <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600">클리어</span>
-        : <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-500">✗ {n}회</span>}
+      <div className="flex shrink-0 items-center gap-2">
+        {p.status === 'cleared'
+          ? <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600">클리어</span>
+          : <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-500">✗ {n}회</span>}
+        <button
+          onClick={toggleFav}
+          aria-label={fav ? '즐겨찾기 해제' : '즐겨찾기'}
+          className={`p-1 ${fav ? 'text-rose-400' : 'text-stone-300'}`}
+        >
+          <HeartIcon filled={fav} className="h-5 w-5" />
+        </button>
+      </div>
     </Link>
   )
 }

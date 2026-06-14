@@ -42,7 +42,13 @@ export default function Register() {
   const [busy, setBusy] = useState(false)
   const { data: workbooks } = useQuery({
     queryKey: ['workbooks'],
-    queryFn: async () => (await supabase.from('workbooks').select('id,name').order('created_at')).data ?? [],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('workbooks')
+        .select('id, name, course:course_node_id(name)')
+        .order('created_at')
+      return (data ?? []) as unknown as { id: string; name: string; course: { name: string } | null }[]
+    },
   })
   const [workbookId, setWorkbookId] = useState<string>(() => localStorage.getItem('lastWorkbook') ?? '')
 
@@ -65,7 +71,8 @@ export default function Register() {
       }
       const small = await compressImage(blob)
       setPhoto(small)
-      const r = await classifyPhoto(small, '공통수학1')
+      const course = workbooks?.find((w) => w.id === workbookId)?.course?.name ?? '공통수학1'
+      const r = await classifyPhoto(small, course)
       setResult(r)
       setChosen(r.candidates[0])
     } catch (e) {
@@ -114,8 +121,20 @@ export default function Register() {
         <ReactCrop crop={crop} onChange={(_px, pct) => setCrop(pct)} onComplete={setPixel}>
           <img ref={imgRef} src={src} alt="촬영한 문제" className="max-h-[28rem] w-full object-contain" />
         </ReactCrop>
-        <button disabled={busy} onClick={onCropDone} className="mt-4 w-full rounded-xl bg-black py-3 text-white">
-          {busy ? 'AI 분류 중...' : '분류하기'}
+        <select
+          value={workbookId}
+          onChange={(e) => setWorkbookId(e.target.value)}
+          className="mt-3 w-full rounded-xl border p-3"
+        >
+          <option value="">문제집 선택 (필수)</option>
+          {(workbooks ?? []).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+        </select>
+        <button
+          disabled={busy || !workbookId}
+          onClick={onCropDone}
+          className="mt-3 w-full rounded-xl bg-black py-3 text-white disabled:opacity-40"
+        >
+          {busy ? 'AI 분류 중...' : !workbookId ? '문제집을 선택하세요' : '분류하기'}
         </button>
       </div>
     )
@@ -143,10 +162,6 @@ export default function Register() {
           </button>
         ))}
       </div>
-      <select value={workbookId} onChange={(e) => setWorkbookId(e.target.value)} className="w-full rounded-xl border p-3">
-        <option value="">문제집 선택</option>
-        {(workbooks ?? []).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-      </select>
       <div className="flex flex-wrap gap-2">
         {REASONS.map((r) => (
           <button

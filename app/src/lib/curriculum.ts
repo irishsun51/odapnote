@@ -6,19 +6,26 @@ export interface CurNode {
   sort: number
 }
 
+export interface Counts {
+  active: number // 진행중 오답수
+  total: number // 전체 등록된 오답수
+}
+
 export interface TreeNode {
   id: string
   name: string
   level: string
-  count: number
+  active: number
+  total: number
   children: TreeNode[]
 }
 
-// 과정(courseName) 아래 대>중>세 트리를 만들고, fine 카운트를 부모로 합산
-export function buildCourseTree(
+// 과목(subjectName) 아래 과정>대>중>세 트리를 만들고, fine 카운트를 부모로 합산.
+// 최상위 노드 = 과정(공통수학1, 공통수학2, 고2 과목…)
+export function buildSubjectTree(
   nodes: CurNode[],
-  fineCounts: Record<string, number>,
-  courseName: string,
+  fineCounts: Record<string, Counts>,
+  subjectName: string,
 ): TreeNode[] {
   const byParent = new Map<string, CurNode[]>()
   for (const n of nodes) {
@@ -26,21 +33,22 @@ export function buildCourseTree(
     if (!byParent.has(k)) byParent.set(k, [])
     byParent.get(k)!.push(n)
   }
-  const course = nodes.find((n) => n.level === 'course' && n.name === courseName)
-  if (!course) return []
+  const subject = nodes.find((n) => n.level === 'subject' && n.name === subjectName)
+  if (!subject) return []
 
   const build = (n: CurNode): TreeNode => {
     const kids = (byParent.get(n.id) ?? [])
       .sort((a, b) => a.sort - b.sort)
       .map(build)
-    const count =
-      n.level === 'fine'
-        ? fineCounts[n.id] ?? 0
-        : kids.reduce((s, k) => s + k.count, 0)
-    return { id: n.id, name: n.name, level: n.level, count, children: kids }
+    const self = fineCounts[n.id] ?? { active: 0, total: 0 }
+    const active =
+      n.level === 'fine' ? self.active : kids.reduce((s, k) => s + k.active, 0)
+    const total =
+      n.level === 'fine' ? self.total : kids.reduce((s, k) => s + k.total, 0)
+    return { id: n.id, name: n.name, level: n.level, active, total, children: kids }
   }
 
-  return (byParent.get(course.id) ?? [])
+  return (byParent.get(subject.id) ?? [])
     .sort((a, b) => a.sort - b.sort)
     .map(build)
 }
@@ -60,12 +68,12 @@ export function collectFineIds(node: TreeNode): string[] {
   return node.children.flatMap(collectFineIds)
 }
 
-// flat 노드에서 id의 조상 경로 이름들 (자신 포함, 대>중>세 순)
+// flat 노드에서 id의 조상 경로 이름들 (자신 포함, 과정>대>중>세 순. 과목은 제외)
 export function pathNames(nodes: CurNode[], id: string): string[] {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const out: string[] = []
   let cur = byId.get(id)
-  while (cur && cur.level !== 'course') {
+  while (cur && cur.level !== 'subject') {
     out.unshift(cur.name)
     cur = cur.parent_id ? byId.get(cur.parent_id) : undefined
   }
