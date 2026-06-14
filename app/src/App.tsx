@@ -2,6 +2,8 @@ import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Register from './pages/Register'
 import ProblemDetail from './pages/ProblemDetail'
+import Categories from './pages/Categories'
+import CategoryList from './pages/CategoryList'
 
 export default function App() {
   return (
@@ -9,6 +11,8 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/register" element={<Register />} />
       <Route path="/problem/:id" element={<ProblemDetail />} />
+      <Route path="/categories" element={<Categories />} />
+      <Route path="/category/:nodeId" element={<CategoryList />} />
     </Routes>
   )
 }

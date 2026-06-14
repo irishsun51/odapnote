@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import TreeIcon from '../components/TreeIcon'
 import { useQuery } from '@tanstack/react-query'
 import { compressImage } from '../lib/image'
 import { classifyPhoto, type ClassifyResult, type Candidate } from '../lib/classify'
@@ -121,7 +122,16 @@ export default function Register() {
 
   return (
     <div className="space-y-4 p-4">
-      <p className="font-medium">AI 추천 단원 (필수)</p>
+      <div className="flex items-center justify-between">
+        <p className="font-medium">AI 추천 단원 (필수)</p>
+        <Link
+          to="/categories"
+          aria-label="단원별 오답 보기"
+          className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-400 active:bg-sky-100"
+        >
+          <TreeIcon className="h-5 w-5" />
+        </Link>
+      </div>
       <div className="space-y-2">
         {result.candidates.map((c) => (
           <button
