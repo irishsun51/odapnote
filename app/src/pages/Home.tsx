@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
+import TodayCard from '../components/TodayCard'
+import TreeIcon from '../components/TreeIcon'
 
 export default function Home() {
   const [tab, setTab] = useState<'active' | 'cleared'>('active')
@@ -26,7 +28,11 @@ export default function Home() {
         <p className="mt-1 text-sm text-stone-400">틀린 문제를 다시 내 것으로</p>
       </header>
 
-      <div className="px-5 pt-3">
+      <div className="px-5 pt-4">
+        <TodayCard />
+      </div>
+
+      <div className="flex items-center justify-between px-5 pt-4">
         <div className="inline-flex rounded-full bg-stone-200/60 p-1">
           <button
             onClick={() => setTab('active')}
@@ -41,6 +47,13 @@ export default function Home() {
             클리어
           </button>
         </div>
+        <Link
+          to="/categories"
+          aria-label="단원별 오답"
+          className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-400 active:bg-sky-100"
+        >
+          <TreeIcon className="h-5 w-5" />
+        </Link>
       </div>
 
       <div className="space-y-2.5 px-5 pb-28 pt-4">
