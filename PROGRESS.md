@@ -1,63 +1,75 @@
 # odapnote 진행 기록 (다음 세션 핸드오프)
 
-최종 갱신: 2026-06-12 · 브랜치: `feat/mvp`
+최종 갱신: 2026-06-14 · 브랜치: `master` (feat/mvp 머지 완료)
 
 ## 한 줄 요약
-아이패드용 수학 오답노트 PWA. **MVP 코드(Plan 1) 구현 완료, 실기기 검증 중간 단계에서 중단.**
-다음 할 일: 사용자가 브라우저에서 "분류하기" 재시도 → 등록→목록→상세→클리어 흐름 확인 → 아이패드 검증 → 머지.
+아이패드용 수학 오답노트 PWA. **MVP(Plan 1) 완성·아이패드 실기기 검증·master 머지 완료.**
+현재 **Plan 3 "오늘의 카드" 구현 중**(코드 완료, 실기기 확인 단계). 다음: 카테고리 트리 네비게이션.
 
 ## 문서
 | 문서 | 경로 |
 |---|---|
 | 설계 스펙 (승인됨) | `docs/specs/2026-06-11-odapnote-design.md` |
-| 구현 계획 Plan 1/3 (MVP) | `docs/plans/2026-06-11-odapnote-mvp.md` — T1~T10 완료, T11(실기기) 진행 중 |
-| 모델 선정 근거 | `C:\Projects\odap\odap_kaggle\trial_history.md` 시도 15 — Gemini 3 Flash 직접분류, 실사진 25장 대96%/중84% |
+| 구현 계획 Plan 1 (MVP) | `docs/plans/2026-06-11-odapnote-mvp.md` — 전체 완료 |
+| 모델 선정 근거 | `C:\Projects\odap\odap_kaggle\trial_history.md` 시도 15 |
 
-## 인프라 (전부 구성 완료)
-- **Supabase**: project ref `amyflpqszlzffhhvowvc` (Seoul, 무료)
-  - URL/anon키: `app/.env.local` (git 제외)
-  - CLI 액세스 토큰: 루트 `.env` (git 제외) — `db push`·`functions deploy` 시 `$env:SUPABASE_ACCESS_TOKEN`으로 주입
-  - 스키마: 마이그레이션 0001~0004 적용됨 (테이블 7 + 가족 RLS + photos 버킷 + 단원 287노드 + taxonomy_for_course 함수 + 쎈 문제집/부모이메일 시드)
-  - **allowed_emails: 현재 `irishsun51@gmail.com`만. 아이 계정은 아직 모름 → 알게 되면 SQL 한 줄 + Google 테스트 사용자에도 추가**
-- **Google OAuth**: 구성 완료 (Google Cloud 프로젝트 odapnote, 테스트 모드). 로그인 동작 확인됨.
-  - Supabase Redirect URLs: `http://localhost:5173`, `http://192.168.124.124:5173`
-- **Edge Function `classify`**: 배포됨. Gemini `gemini-3-flash-preview` REST 호출, 입력 {photoBase64, mime, courseName} → 출력 {ocr_text, candidates[3]}. GEMINI_API_KEY는 supabase secrets에 저장.
-- **Gemini 키**: 사용자 PC 레지스트리 env `GEMINI_API_KEY` (무료 등급 — 일 25~30회 무거운 호출 한도. 실서비스 전 유료 전환 필요, 장당 1~4원)
+## 인프라
+- **Supabase**: ref `amyflpqszlzffhhvowvc` (Seoul, 무료). 마이그레이션 0001~0005 적용.
+  - **0005**: 음수의 제곱근 유형을 4.이차방정식 → 3.복소수로 이동 (쎈·비상 교과서 목차 기준)
+  - allowed_emails: `irishsun51@gmail.com`만. 아이 계정 정해지면 SQL 추가 + Google 테스트 사용자 등록
+  - **Auth 설정**: Site URL `http://localhost:5173`, 리다이렉트 허용목록에 localhost·192.168.124.124·터널주소. (Management API로 PATCH 가능)
+- **Edge Function classify**: 배포됨. Gemini `gemini-3-flash-preview`.
+- **Gemini 키**: PC 레지스트리 env `GEMINI_API_KEY` (무료등급, 실서비스 전 유료 전환)
 
-## 자주 쓰는 명령 (루트 `C:\Projects\odap\odapnote`)
+## 아이패드 접속 (중요 — 매 세션 재설정 필요)
+LAN 직접접속(192.168.124.124:5173)은 **iCloud 비공개 릴레이/공용Wi-Fi 격리로 사파리에서 막힘**. → **cloudflared 임시 터널로 우회**:
 ```powershell
-npm run dev --prefix app -- --host        # 개발 서버 (아이패드: http://192.168.124.124:5173)
-npm test --prefix app                     # 단위 테스트 (현재 6건 전부 통과)
-npm run build --prefix app                # 타입체크+빌드
-$env:SUPABASE_ACCESS_TOKEN=(Get-Content .env | Select-String ACCESS_TOKEN).ToString().Split('=')[1]
-npx supabase db push                      # 마이그레이션 적용
-npx supabase functions deploy classify    # 함수 재배포
+cd C:\Projects\odap\odapnote
+npm run dev --prefix app -- --host              # 먼저 dev 서버
+cloudflared tunnel --url http://localhost:5173  # 랜덤 https URL 생성
 ```
+- 생성된 `https://xxx.trycloudflare.com`를 Supabase 리다이렉트 허용목록에 PATCH 추가해야 OAuth 됨.
+- vite.config에 `server.allowedHosts: true` 넣어둠(터널 도메인 허용).
+- **주의**: npm/tsc 포그라운드 명령 돌리면 백그라운드 dev·터널이 자주 죽음 → 재시작 필요. 터널 주소도 매번 바뀜.
+- 근본 해결 = Vercel 배포(고정 주소). Plan 3 후반.
 
-## 검증 진행 상황 (Plan1 T11)
-- [x] 구글 로그인 (PC 브라우저)
-- [x] 사진 선택 → 크롭 UI
-- [ ] **분류하기 → top3 표시** ← 여기서 중단. CORS 오류 수정·재배포 완료(OPTIONS 200 확인), 사용자 재시도 직전
-- [ ] 저장 → 목록 카드(썸네일·✗1회)
-- [ ] 상세: ✗ 재시도 기록 → ✗2회, ✓ 기록, 클리어(본인/부모) → 클리어 탭
-- [ ] Storage 사진 크기 ~200KB 확인
-- [ ] 아이패드 사파리: 카메라 촬영 포함 전체 흐름
+## 자주 쓰는 명령
+```powershell
+npm run dev --prefix app -- --host
+npm test --prefix app                     # 현재 14건 통과
+npx tsc --noEmit                          # (app 폴더에서) 타입체크만
+$env:SUPABASE_ACCESS_TOKEN=(Get-Content .env | Select-String ACCESS_TOKEN).ToString().Split('=')[1]
+npx supabase db push
+```
+- Management API로 DB 조회/Auth 설정 가능: `https://api.supabase.com/v1/projects/{ref}/database/query` (SQL), `/config/auth` (PATCH). 토큰은 루트 .env.
 
-## 트러블슈팅 로그 (운영 지식)
-1. **크롭 UX 교체**: react-easy-crop(박스 고정·사진 이동)이 직관과 반대 → react-image-crop(기본 전체선택 + 모서리 드래그)으로 교체. 안 자르고 바로 분류 가능.
-2. **Edge Function CORS**: 브라우저 호출 시 FunctionsFetchError → OPTIONS 핸들러 + CORS 헤더 추가로 해결. (서버사이드 스모크는 통과했었음 — 브라우저 검증 필수 교훈)
-3. PS 5.1에서 한글 JSON body는 UTF-8 바이트로 보내야 함 (Invoke-RestMethod 인코딩 버그).
-4. Supabase CLI는 npm 전역 설치 불가 → 루트 devDependency + npx.
-5. `gemini-3-flash` ID 없음(404) → `gemini-3-flash-preview`. `gemini-3.5-flash`는 무료 등급 503.
+## 완료 (이번 세션)
+- 실기기 검증 전체 통과 (로그인·카메라·분류·저장·상세·재시도·클리어)
+- 단원 정정 마이그레이션 0005 (음수의 제곱근 → 복소수)
+- **홈 디자인**: 웜 크림 배경 + 오렌지 포인트 + Pretendard + stone 계열. 헤더·세그먼트 탭·카드 정돈. (스타터 App.css 제거)
+- **사진 압축**: 1080px + 품질 0.8→0.6 루프, ~250KB 목표 (599KB→155KB 확인)
+- feat/mvp → master 머지
 
-## 다음 세션 시작 절차
-1. 이 파일과 plan 문서의 T11 체크리스트 확인
-2. 개발 서버 띄우고 사용자와 검증 재개 (분류하기부터)
-3. 전부 통과하면: superpowers:finishing-a-development-branch 스킬로 `feat/mvp` → `master` 머지
-4. 이후 Plan 2(오프라인 큐·PWA 설치·통계·시험지 출력·수정/삭제) 작성 — writing-plans 스킬
-5. Plan 3(오늘의 카드·온보딩·내보내기·Vercel 배포). 배포 시 GitHub 비공개 repo + Redirect URL 추가 필요
+## Plan 3 결정사항 (확정)
+- **개인화 보류** — 나중에 필요 시 추가. 오늘의 카드는 Gemini 없이 클라이언트에서 처리.
+- **오늘의 카드** (`components/TodayCard.tsx`, `lib/today.ts`):
+  - 유머 한 줄: 매일 (16개 풀, 날짜 시드 로테이션)
+  - 칭찬 한 줄: **어제 클리어 있을 때만** ("○○ N번 만에 클리어, 멋진데?"). 없으면 표시 안 함.
+  - 오늘의 1문제 링크: **약점 집중** — 진행중 오답 중 ✗(wrongCount) 많은 상위 5개에서 날짜 로테이션.
+- **카테고리 트리 네비게이션** (다음 작업):
+  - 등록 화면 top3 옆 **아이콘** → 대>중>세 트리, 각 노드에 **오답 갯수** (부모=자식 합)
+  - **카운트 = 클리어 안 한 오답(status=active)만**
+  - 숫자 **> 0이면 빨강**, 0이면 흐리게
+  - 숫자 클릭 → 그 분류 **목록 화면**(필터) + 상단 카테고리 정보 표시 → 목록에서 다시 등록 화면 이동 가능
+  - 참고: 홈의 "단원" 필터(현재 미동작)의 강화판으로 통합
 
-## 미해결/예정 항목
-- 등록 화면의 과정이 '공통수학1' 하드코딩 — Plan 2에서 문제집의 course 연동
-- 벤치마크 미검증 단원(경우의수·도형·집합·함수) — 운영 중 classifications 로그로 검증
-- Supabase 무료 프로젝트는 1주 미사용 시 일시정지됨 — 가끔 접속 필요
+## 다음 할 일
+1. 오늘의 카드 실기기 확인 (현재 단계)
+2. 카테고리 트리 네비게이션 구현 (위 결정사항)
+3. Plan 3 나머지: 온보딩·콘페티·데이터 내보내기·**Vercel 배포**(고정 주소)
+4. Plan 2: 오프라인 큐·PWA 설치·통계·시험지 출력·수정/삭제
+
+## 미해결/예정
+- 등록 화면 과정 '공통수학1' 하드코딩 — 문제집 course 연동 필요
+- 미검증 단원(경우의수·도형·집합·함수) — 운영 중 classifications 로그로 검증
+- Supabase 무료 프로젝트 1주 미사용 시 일시정지
