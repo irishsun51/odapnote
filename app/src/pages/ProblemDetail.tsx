@@ -100,7 +100,7 @@ export default function ProblemDetail() {
         )}
       </div>
       <div className="flex items-center gap-1.5 font-medium text-stone-800">
-        <TreeIcon className="h-4 w-4 shrink-0 text-sky-400" />
+        <TreeIcon className="h-4 w-4 shrink-0 text-brand-600" />
         <span>
           {label}
           {p.answer_text && ` · 정답 ${p.answer_text}`}
@@ -119,8 +119,9 @@ export default function ProblemDetail() {
 
       {p.status === 'active' && (retry === null ? (
         <div className="flex gap-2">
-          <button onClick={() => setRetry('o')} className="flex-1 rounded-xl border border-green-600 py-3 text-green-700">다시 풀었어요 ✓</button>
-          <button onClick={() => setRetry('x')} className="flex-1 rounded-xl border border-red-600 py-3 text-red-700">또 틀렸어요 ✗</button>
+          <button onClick={() => setRetry('o')} className="flex-1 rounded-xl border border-green-600 py-3 text-sm text-green-700">다시 풀었어요 ✓</button>
+          <button onClick={() => setRetry('x')} className="flex-1 rounded-xl border border-red-600 py-3 text-sm text-red-700">또 틀렸어요 ✗</button>
+          <button onClick={() => clearProblem('child')} className="flex-1 rounded-xl bg-green-600 py-3 text-sm text-white">클리어</button>
         </div>
       ) : (
         <div className="space-y-2 rounded-xl border p-3">
@@ -139,12 +140,6 @@ export default function ProblemDetail() {
           <button onClick={saveAttempt} className="w-full rounded-xl bg-black py-2 text-white">기록 저장</button>
         </div>
       ))}
-      {p.status === 'active' && (
-        <div className="flex gap-2">
-          <button onClick={() => clearProblem('child')} className="flex-1 rounded-xl bg-green-600 py-3 text-white">클리어 (본인)</button>
-          <button onClick={() => clearProblem('parent')} className="flex-1 rounded-xl border border-green-600 py-3 text-green-700">클리어 (부모)</button>
-        </div>
-      )}
     </div>
   )
 }
