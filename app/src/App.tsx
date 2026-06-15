@@ -5,6 +5,7 @@ import ProblemDetail from './pages/ProblemDetail'
 import Categories from './pages/Categories'
 import CategoryList from './pages/CategoryList'
 import Favorites from './pages/Favorites'
+import Settings from './pages/Settings'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
       <Route path="/categories" element={<Categories />} />
       <Route path="/category/:nodeId" element={<CategoryList />} />
       <Route path="/favorites" element={<Favorites />} />
+      <Route path="/settings" element={<Settings />} />
     </Routes>
   )
 }

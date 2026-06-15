@@ -6,6 +6,8 @@ import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
 import TodayCard from '../components/TodayCard'
 import TreeIcon from '../components/TreeIcon'
 import HeartIcon from '../components/HeartIcon'
+import GearIcon from '../components/GearIcon'
+import { getHomeLimit } from '../lib/settings'
 
 export default function Home() {
   const [tab, setTab] = useState<'active' | 'cleared'>('active')
@@ -17,7 +19,7 @@ export default function Home() {
         .select('id, photo_path, status, created_at, favorited_at, fine:fine_node_id(name, parent:parent_id(name)), attempts(result)')
         .eq('status', tab === 'active' ? 'active' : 'cleared')
         .order('created_at', { ascending: false })
-        .limit(30)
+        .limit(getHomeLimit())
       if (error) throw error
       return data as unknown as ProblemRow[]
     },
@@ -25,9 +27,18 @@ export default function Home() {
   const list = data ?? []
   return (
     <div className="mx-auto min-h-screen max-w-md">
-      <header className="px-5 pb-1 pt-7">
-        <h1 className="text-2xl font-bold tracking-tight text-stone-800">오답노트</h1>
-        <p className="mt-1 text-sm text-stone-400">틀린 문제를 다시 내 것으로</p>
+      <header className="flex items-start justify-between px-5 pb-1 pt-7">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-stone-800">오답노트</h1>
+          <p className="mt-1 text-sm text-stone-400">틀린 문제를 다시 내 것으로</p>
+        </div>
+        <Link
+          to="/settings"
+          aria-label="설정"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 active:bg-stone-100"
+        >
+          <GearIcon className="h-5 w-5" />
+        </Link>
       </header>
 
       <div className="px-5 pt-4">
@@ -51,18 +62,18 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            to="/favorites"
-            aria-label="즐겨찾기"
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-400 active:bg-rose-100"
-          >
-            <HeartIcon className="h-5 w-5" />
-          </Link>
-          <Link
             to="/categories"
             aria-label="단원별 오답"
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-400 active:bg-sky-100"
           >
             <TreeIcon className="h-5 w-5" />
+          </Link>
+          <Link
+            to="/favorites"
+            aria-label="즐겨찾기"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-400 active:bg-rose-100"
+          >
+            <HeartIcon className="h-5 w-5" />
           </Link>
         </div>
       </div>

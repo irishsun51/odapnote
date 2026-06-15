@@ -8,8 +8,8 @@ import { compressImage } from '../lib/image'
 import { classifyPhoto, type ClassifyResult, type Candidate } from '../lib/classify'
 import { registerProblem } from '../lib/db'
 import { supabase } from '../lib/supabase'
+import { getReasons } from '../lib/settings'
 
-const REASONS = ['계산실수', '개념부족', '문제이해X', '시간부족']
 const DIFFS = ['상', '중', '하']
 
 interface CropArea { x: number; y: number; width: number; height: number }
@@ -163,7 +163,7 @@ export default function Register() {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        {REASONS.map((r) => (
+        {getReasons().map((r) => (
           <button
             key={r} onClick={() => setReasons((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r]))}
             className={`rounded-full border px-3 py-1 text-sm ${reasons.includes(r) ? 'border-blue-600 bg-blue-50' : ''}`}

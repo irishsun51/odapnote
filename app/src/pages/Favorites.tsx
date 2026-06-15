@@ -2,11 +2,10 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
-
-// 최대 즐겨찾기 표시 개수 (설정 화면 생기면 연동)
-const FAVORITE_LIMIT = Number(localStorage.getItem('favLimit')) || 30
+import { getFavLimit } from '../lib/settings'
 
 export default function Favorites() {
+  const favLimit = getFavLimit()
   const { data } = useQuery({
     queryKey: ['favorites'],
     queryFn: async () => {
@@ -15,7 +14,7 @@ export default function Favorites() {
         .select('id, photo_path, status, created_at, favorited_at, fine:fine_node_id(name, parent:parent_id(name)), attempts(result)')
         .not('favorited_at', 'is', null)
         .order('favorited_at', { ascending: false })
-        .limit(FAVORITE_LIMIT)
+        .limit(favLimit)
       if (error) throw error
       return data as unknown as ProblemRow[]
     },
@@ -28,7 +27,7 @@ export default function Favorites() {
         <Link to="/" className="text-stone-400">←</Link>
         <div>
           <h1 className="text-xl font-bold tracking-tight text-stone-800">즐겨찾기</h1>
-          <p className="text-xs text-stone-400">최근 {FAVORITE_LIMIT}개까지</p>
+          <p className="text-xs text-stone-400">최대 {favLimit}개까지</p>
         </div>
       </header>
       <div className="space-y-2.5 px-5 pb-28 pt-3">

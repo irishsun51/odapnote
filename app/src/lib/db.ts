@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type { Candidate } from './classify'
+import { getFavLimit } from './settings'
 
 export interface RegisterInput {
   photo: Blob
@@ -12,6 +13,30 @@ export interface RegisterInput {
   memo: string
   answerText: string
   hasSolutionInPhoto: boolean
+}
+
+export async function countFavorites(): Promise<number> {
+  const { count } = await supabase
+    .from('problems')
+    .select('id', { count: 'exact', head: true })
+    .not('favorited_at', 'is', null)
+  return count ?? 0
+}
+
+export type ToggleFavResult = { ok: true; fav: boolean } | { ok: false; reason: 'limit'; limit: number }
+
+// 즐겨찾기 토글. 켤 때만 등록 상한 체크 — 상한 도달 시 막음(밀어내기 X).
+export async function toggleFavorite(id: string, currentlyFav: boolean): Promise<ToggleFavResult> {
+  if (!currentlyFav) {
+    const limit = getFavLimit()
+    if ((await countFavorites()) >= limit) return { ok: false, reason: 'limit', limit }
+  }
+  const { error } = await supabase
+    .from('problems')
+    .update({ favorited_at: currentlyFav ? null : new Date().toISOString() })
+    .eq('id', id)
+  if (error) throw error
+  return { ok: true, fav: !currentlyFav }
 }
 
 export async function findFineNodeId(fineName: string, midName: string): Promise<string | null> {

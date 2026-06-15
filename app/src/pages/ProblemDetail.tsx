@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { useSignedUrl } from '../components/ProblemCard'
+import { useSignedUrl } from '../lib/useSignedUrl'
 import TreeIcon from '../components/TreeIcon'
 import HeartIcon from '../components/HeartIcon'
 import { pathNames, type CurNode } from '../lib/curriculum'
-
-const REASONS = ['계산실수', '개념부족', '문제이해X', '시간부족']
+import { getReasons } from '../lib/settings'
+import { toggleFavorite } from '../lib/db'
 
 interface AttemptRow {
   id: string
@@ -62,10 +62,12 @@ export default function ProblemDetail() {
   }
 
   async function toggleFav() {
-    await supabase
-      .from('problems')
-      .update({ favorited_at: p?.favorited_at ? null : new Date().toISOString() })
-      .eq('id', id)
+    if (!id) return
+    const res = await toggleFavorite(id, !!p?.favorited_at)
+    if (!res.ok) {
+      alert(`즐겨찾기가 꽉 찼어요 (최대 ${res.limit}개). 설정에서 제한을 늘리거나 다른 즐겨찾기를 해제하세요.`)
+      return
+    }
     qc.invalidateQueries({ queryKey: ['problem', id] })
     qc.invalidateQueries({ queryKey: ['favorites'] })
     qc.invalidateQueries({ queryKey: ['problems'] })
@@ -127,7 +129,7 @@ export default function ProblemDetail() {
         <div className="space-y-2 rounded-xl border p-3">
           {retry === 'x' && (
             <div className="flex flex-wrap gap-2">
-              {REASONS.map((r) => (
+              {getReasons().map((r) => (
                 <button
                   key={r}
                   onClick={() => setReasons((pr) => (pr.includes(r) ? pr.filter((x) => x !== r) : [...pr, r]))}

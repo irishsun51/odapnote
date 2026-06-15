@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { wrongCount } from '../lib/generations'
-import { supabase } from '../lib/supabase'
+import { toggleFavorite } from '../lib/db'
+import { useSignedUrl } from '../lib/useSignedUrl'
 import HeartIcon from './HeartIcon'
 
 export interface ProblemRow {
@@ -14,16 +15,6 @@ export interface ProblemRow {
   attempts: { result: string }[]
 }
 
-export function useSignedUrl(path: string) {
-  return useQuery({
-    queryKey: ['signed', path],
-    enabled: !!path,
-    queryFn: async () =>
-      (await supabase.storage.from('photos').createSignedUrl(path, 3600)).data?.signedUrl ?? '',
-    staleTime: 50 * 60 * 1000,
-  }).data
-}
-
 export default function ProblemCard({ p }: { p: ProblemRow }) {
   const url = useSignedUrl(p.photo_path)
   const n = wrongCount(p.attempts)
@@ -33,10 +24,11 @@ export default function ProblemCard({ p }: { p: ProblemRow }) {
   async function toggleFav(e: React.MouseEvent) {
     e.preventDefault()
     e.stopPropagation()
-    await supabase
-      .from('problems')
-      .update({ favorited_at: fav ? null : new Date().toISOString() })
-      .eq('id', p.id)
+    const res = await toggleFavorite(p.id, fav)
+    if (!res.ok) {
+      alert(`즐겨찾기가 꽉 찼어요 (최대 ${res.limit}개). 설정에서 제한을 늘리거나 다른 즐겨찾기를 해제하세요.`)
+      return
+    }
     qc.invalidateQueries({ queryKey: ['problems'] })
     qc.invalidateQueries({ queryKey: ['favorites'] })
     qc.invalidateQueries({ queryKey: ['category-list'] })
