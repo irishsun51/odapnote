@@ -65,21 +65,21 @@ export default function Home() {
           <Link
             to="/categories"
             aria-label="단원별 오답"
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-400 active:bg-sky-100"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 active:bg-stone-100"
           >
             <TreeIcon className="h-5 w-5" />
           </Link>
           <Link
             to="/favorites"
             aria-label="즐겨찾기"
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-400 active:bg-rose-100"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 active:bg-stone-100"
           >
             <HeartIcon className="h-5 w-5" />
           </Link>
           <Link
             to="/print"
             aria-label="시험지 출력"
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-100 text-stone-500 active:bg-stone-200"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 active:bg-stone-100"
           >
             <PrinterIcon className="h-5 w-5" />
           </Link>

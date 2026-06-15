@@ -54,7 +54,7 @@ export default function ProblemCard({ p }: { p: ProblemRow }) {
         <button
           onClick={toggleFav}
           aria-label={fav ? '즐겨찾기 해제' : '즐겨찾기'}
-          className={`p-1 ${fav ? 'text-rose-400' : 'text-stone-300'}`}
+          className={`p-1 ${fav ? 'text-rose-400' : 'text-stone-200'}`}
         >
           <HeartIcon filled={fav} className="h-5 w-5" />
         </button>
