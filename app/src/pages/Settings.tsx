@@ -50,6 +50,14 @@ export default function Settings() {
       </header>
 
       <div className="space-y-6 px-5 pb-28 pt-3">
+        <Link
+          to="/workbooks"
+          className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100 active:bg-stone-50"
+        >
+          <span className="font-medium text-stone-800">문제집 관리</span>
+          <span className="text-lg text-stone-300">›</span>
+        </Link>
+
         <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
           <h2 className="mb-3 text-sm font-semibold text-stone-500">개수</h2>
           <label className="flex items-center justify-between py-2">
