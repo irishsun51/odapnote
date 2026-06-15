@@ -104,6 +104,7 @@ npx supabase functions deploy <name>
 
 ## 미해결/예정
 - 공통수학2·고2 문제집 아직 없음 — 추가 시 `course_node_id` 연결하면 분류 자동 동작
+- **고2 커리큘럼 시드는 실제 필요 시점까지 보류** (지금 공통수학1/2 두 과정이면 문제집 관리·course별 트리·같은 course 내 변경 전부 테스트 가능 — 투기성 시드 금지)
 - 미검증 단원(경우의수·도형·집합·함수) — 운영 중 classifications 로그로 검증
 - 즐겨찾기 등록 제한 미구현 + 설정 UI 없음 (현재 localStorage favLimit은 조회 limit만) — 위 설계 결정대로 처리 예정
 - Supabase 무료 프로젝트 1주 미사용 시 일시정지
