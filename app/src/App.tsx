@@ -7,6 +7,7 @@ import CategoryList from './pages/CategoryList'
 import Favorites from './pages/Favorites'
 import Settings from './pages/Settings'
 import Workbooks from './pages/Workbooks'
+import WorkbookList from './pages/WorkbookList'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
       <Route path="/favorites" element={<Favorites />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/workbooks" element={<Workbooks />} />
+      <Route path="/workbook/:id" element={<WorkbookList />} />
     </Routes>
   )
 }

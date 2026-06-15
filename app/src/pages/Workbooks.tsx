@@ -150,7 +150,13 @@ export default function Workbooks() {
                       ) : (
                         <>
                           <span className="min-w-0 flex-1 truncate font-medium text-stone-800">{w.name}</span>
-                          <span className="shrink-0 text-xs text-stone-400">오답 {w.count}</span>
+                          {w.count > 0 ? (
+                            <Link to={`/workbook/${w.id}`} className="shrink-0 text-xs font-semibold text-stone-500 active:text-brand-600">
+                              오답 {w.count}
+                            </Link>
+                          ) : (
+                            <span className="shrink-0 text-xs text-stone-300">오답 0</span>
+                          )}
                           <button
                             onClick={() => { setEditingId(w.id); setEditName(w.name) }}
                             aria-label="이름 수정"
