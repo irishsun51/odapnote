@@ -8,6 +8,7 @@ import Favorites from './pages/Favorites'
 import Settings from './pages/Settings'
 import Workbooks from './pages/Workbooks'
 import WorkbookList from './pages/WorkbookList'
+import Solutions from './pages/Solutions'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/register" element={<Register />} />
       <Route path="/problem/:id" element={<ProblemDetail />} />
+      <Route path="/problem/:id/solutions" element={<Solutions />} />
       <Route path="/categories" element={<Categories />} />
       <Route path="/category/:nodeId" element={<CategoryList />} />
       <Route path="/favorites" element={<Favorites />} />

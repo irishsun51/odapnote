@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useSignedUrl } from '../lib/useSignedUrl'
 import TreeIcon from '../components/TreeIcon'
 import HeartIcon from '../components/HeartIcon'
 import TrashIcon from '../components/TrashIcon'
+import ClipIcon from '../components/ClipIcon'
 import { pathNames, type CurNode } from '../lib/curriculum'
 import { getReasons } from '../lib/settings'
 import { toggleFavorite } from '../lib/db'
@@ -40,7 +41,7 @@ export default function ProblemDetail() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('problems')
-        .select('*, fine:fine_node_id(name, parent:parent_id(name)), attempts(*)')
+        .select('*, fine:fine_node_id(name, parent:parent_id(name)), attempts(*), solutions(count)')
         .eq('id', id)
         .single()
       if (error) throw error
@@ -63,6 +64,8 @@ export default function ProblemDetail() {
   const path = nodes ? pathNames(nodes, p.fine_node_id) : []
   const label = path.length ? path.join(' > ') : (p.fine?.name ?? '분류 대기')
   const attempts = [...((p.attempts ?? []) as AttemptRow[])].sort((a, b) => a.tried_at.localeCompare(b.tried_at))
+
+  const solCount = ((p.solutions as { count: number }[] | undefined)?.[0]?.count) ?? 0
 
   // 문제집 변경: 같은 course 내 문제집끼리만 (분류 그대로 유효)
   const currentWb = (workbooks ?? []).find((w) => w.id === p.workbook_id)
@@ -154,10 +157,18 @@ export default function ProblemDetail() {
       </div>
       <div className="flex items-center gap-1.5 font-medium text-stone-800">
         <TreeIcon className="h-4 w-4 shrink-0 text-brand-600" />
-        <span>
+        <span className="min-w-0 truncate">
           {label}
           {p.answer_text && ` · 정답 ${p.answer_text}`}
         </span>
+        <Link
+          to={`/problem/${id}/solutions`}
+          aria-label={solCount > 0 ? `정답 풀이 ${solCount}장` : '정답 풀이 등록'}
+          className={`ml-auto flex shrink-0 items-center gap-1 p-1 ${solCount > 0 ? 'text-brand-600' : 'text-stone-300'}`}
+        >
+          <ClipIcon className="h-5 w-5" />
+          {solCount > 0 && <span className="text-xs font-semibold">{solCount}</span>}
+        </Link>
       </div>
 
       {currentWb && (
