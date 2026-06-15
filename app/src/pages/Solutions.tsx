@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/image'
@@ -26,6 +26,7 @@ function SolutionPhoto({ s, onDelete }: { s: Solution; onDelete: () => void }) {
 
 export default function Solutions() {
   const { id = '' } = useParams()
+  const nav = useNavigate()
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
 
@@ -78,7 +79,7 @@ export default function Solutions() {
   return (
     <div className="mx-auto min-h-screen max-w-md">
       <header className="flex items-center gap-3 px-5 pb-2 pt-6">
-        <Link to={`/problem/${id}`} className="text-stone-400">←</Link>
+        <button onClick={() => nav(-1)} aria-label="뒤로" className="text-2xl leading-none text-stone-400">←</button>
         <h1 className="text-xl font-bold tracking-tight text-stone-800">정답 풀이</h1>
       </header>
 

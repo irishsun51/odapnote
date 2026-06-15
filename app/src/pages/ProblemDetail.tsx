@@ -163,11 +163,12 @@ export default function ProblemDetail() {
         </span>
         <Link
           to={`/problem/${id}/solutions`}
+          title="정답 풀이"
           aria-label={solCount > 0 ? `정답 풀이 ${solCount}장` : '정답 풀이 등록'}
-          className={`ml-auto flex shrink-0 items-center gap-1 p-1 ${solCount > 0 ? 'text-brand-600' : 'text-stone-300'}`}
+          className={`ml-auto flex shrink-0 items-center gap-1 rounded-lg px-1.5 py-1 ${solCount > 0 ? 'text-brand-600' : 'text-stone-400'}`}
         >
-          <ClipIcon className="h-5 w-5" />
-          {solCount > 0 && <span className="text-xs font-semibold">{solCount}</span>}
+          <ClipIcon className="h-4 w-4" />
+          <span className="text-xs font-semibold">정답{solCount > 0 ? ` ${solCount}` : ''}</span>
         </Link>
       </div>
 
