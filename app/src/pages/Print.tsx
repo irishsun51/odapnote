@@ -24,7 +24,7 @@ function SelectRow({ p, checked, onToggle }: { p: PrintRow; checked: boolean; on
   const url = useSignedUrl(p.photo_path)
   return (
     <label className="flex items-center gap-3 rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-stone-100">
-      <input type="checkbox" checked={checked} onChange={onToggle} className="h-5 w-5 shrink-0 accent-brand-600" />
+      <input type="checkbox" checked={checked} onChange={onToggle} className="chk h-5 w-5 shrink-0" />
       <img src={url ?? ''} alt="" className="h-12 w-12 shrink-0 rounded-lg bg-stone-100 object-cover" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-stone-800">{p.fine?.name ?? '분류 대기'}</p>
@@ -147,26 +147,26 @@ export default function Print() {
         </header>
 
         <div className="space-y-3 px-5 pb-40 pt-2">
-          <div className="flex items-center justify-between">
-            <div className="inline-flex rounded-full bg-stone-200/60 p-1">
-              <button
-                onClick={() => setStatus('active')}
-                className={`rounded-full px-4 py-1 text-sm font-medium transition ${status === 'active' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
-              >진행중</button>
-              <button
-                onClick={() => setStatus('all')}
-                className={`rounded-full px-4 py-1 text-sm font-medium transition ${status === 'all' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
-              >전체</button>
-            </div>
-            <button onClick={toggleAll} className="text-sm font-medium text-brand-600">
+          <div className="inline-flex rounded-full bg-stone-200/60 p-1">
+            <button
+              onClick={() => setStatus('active')}
+              className={`rounded-full px-4 py-1 text-sm font-medium transition ${status === 'active' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
+            >진행중</button>
+            <button
+              onClick={() => setStatus('all')}
+              className={`rounded-full px-4 py-1 text-sm font-medium transition ${status === 'all' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
+            >전체</button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-sm text-stone-700">
+              <input type="checkbox" checked={includeAnswers} onChange={(e) => setIncludeAnswers(e.target.checked)} className="chk h-4 w-4 shrink-0" />
+              마지막 장에 정답·단원 표 포함
+            </label>
+            <button onClick={toggleAll} className="shrink-0 text-sm font-medium text-brand-600">
               {allChecked ? '전체 해제' : '전체 선택'}
             </button>
           </div>
-
-          <label className="flex items-center gap-2 text-sm text-stone-700">
-            <input type="checkbox" checked={includeAnswers} onChange={(e) => setIncludeAnswers(e.target.checked)} className="h-4 w-4 accent-brand-600" />
-            마지막 장에 정답·단원 표 포함
-          </label>
 
           {items.map((p) => (
             <SelectRow key={p.id} p={p} checked={!deselected.has(p.id)} onToggle={() => toggle(p.id)} />
@@ -187,6 +187,12 @@ export default function Print() {
 
       {printData && (
         <div ref={printRef} className="print-area text-stone-900">
+          <div className="mb-6 border-b-2 border-stone-400 pb-3 text-center">
+            <h1 className="text-xl font-bold">오답 시험지</h1>
+            <p className="mt-1 text-sm text-stone-500">
+              {new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}
+            </p>
+          </div>
           {printData.map((it) => (
             <div key={it.no} className="mb-6 break-inside-avoid">
               <p className="mb-1.5 font-bold">{it.no}.</p>

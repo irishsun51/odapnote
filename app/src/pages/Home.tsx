@@ -7,6 +7,7 @@ import TodayCard from '../components/TodayCard'
 import TreeIcon from '../components/TreeIcon'
 import HeartIcon from '../components/HeartIcon'
 import GearIcon from '../components/GearIcon'
+import PrinterIcon from '../components/PrinterIcon'
 import { getHomeLimit } from '../lib/settings'
 
 export default function Home() {
@@ -74,6 +75,13 @@ export default function Home() {
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-400 active:bg-rose-100"
           >
             <HeartIcon className="h-5 w-5" />
+          </Link>
+          <Link
+            to="/print"
+            aria-label="시험지 출력"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-100 text-stone-500 active:bg-stone-200"
+          >
+            <PrinterIcon className="h-5 w-5" />
           </Link>
         </div>
       </div>

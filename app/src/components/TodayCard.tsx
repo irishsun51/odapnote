@@ -99,37 +99,34 @@ export default function TodayCard() {
   const praise = formatPraise(clearItems)
 
   return (
-    <div className="overflow-hidden rounded-2xl ring-1 ring-stone-200/70">
-      <div className="bg-brand-50 p-4">
-        {content.kind === 'joke' ? (
-          <p className="font-semibold text-stone-800">{content.text}</p>
-        ) : (
-          <div>
-            <p className="font-semibold text-stone-800">
-              <span className="mr-1 rounded-full bg-brand-100 px-1.5 py-0.5 text-xs text-brand-700">넌센스</span>
-              {content.question}
-            </p>
-            {revealed ? (
-              <p className="mt-1.5 text-sm text-stone-600">정답: {content.answer}</p>
-            ) : (
-              <button
-                onClick={() => setRevealed(true)}
-                className="mt-1.5 text-sm font-medium text-brand-600"
-              >
-                정답 보기 ▼
-              </button>
-            )}
-          </div>
-        )}
-        {praise && <p className="mt-2 text-sm text-brand-700">{praise}</p>}
-      </div>
+    <div className="space-y-2 rounded-2xl bg-brand-50 p-4 ring-1 ring-stone-200/70">
+      {content.kind === 'joke' ? (
+        <p className="font-semibold text-stone-800">{content.text}</p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setRevealed((v) => !v)}
+          className="block w-full text-left"
+        >
+          <p className="font-semibold text-stone-800">
+            <span className="mr-1 rounded-full bg-brand-100 px-1.5 py-0.5 text-xs text-brand-700">넌센스</span>
+            {content.question}
+            <span className="ml-1 align-middle text-xs text-stone-400">{revealed ? '▴' : '▾'}</span>
+          </p>
+          {revealed && <p className="mt-1.5 text-sm text-stone-600">정답: {content.answer}</p>}
+        </button>
+      )}
+      {praise && <p className="text-sm text-brand-700">{praise}</p>}
       {todays && (
         <Link
           to={`/problem/${todays.id}`}
-          className="flex items-center justify-between bg-sky-50 px-4 py-3 text-sm font-medium text-sky-800 transition active:bg-sky-100"
+          className="flex items-center justify-between gap-2 border-t border-brand-100 pt-2"
         >
-          <span>📘 오늘의 1문제 · {todays.name}</span>
-          <span className="shrink-0 text-sky-600">풀어볼까 →</span>
+          <span className="min-w-0 truncate font-semibold text-stone-800">
+            <span className="mr-1 rounded-full bg-brand-100 px-1.5 py-0.5 text-xs text-brand-700">오늘의 1문제</span>
+            {todays.name}
+          </span>
+          <span className="shrink-0 text-brand-600">→</span>
         </Link>
       )}
     </div>

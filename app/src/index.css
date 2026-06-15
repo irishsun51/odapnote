@@ -37,6 +37,23 @@ html {
   }
 }
 
+/* 흰 배경 + 연한 그레이 테두리 체크박스 (선택 시 회색 체크표시) */
+.chk {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #fff;
+  border: 1px solid #d6d3d1; /* stone-300 */
+  border-radius: 6px;
+  cursor: pointer;
+}
+.chk:checked {
+  border-color: #a8a29e; /* stone-400 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357534e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-size: 72%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
 body {
   margin: 0;
   background-color: #faf6f1;
