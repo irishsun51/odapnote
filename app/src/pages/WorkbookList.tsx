@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
+import PrinterIcon from '../components/PrinterIcon'
 
 export default function WorkbookList() {
   const { id = '' } = useParams()
@@ -33,10 +34,19 @@ export default function WorkbookList() {
     <div className="mx-auto min-h-screen max-w-md">
       <header className="flex items-center gap-3 px-5 pb-2 pt-6">
         <Link to="/workbooks" className="text-stone-400">←</Link>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-bold tracking-tight text-stone-800">{wb?.name ?? '문제집'}</h1>
           <p className="text-xs text-stone-400">오답 {items.length}개</p>
         </div>
+        {items.length > 0 && (
+          <Link
+            to={`/print?workbook=${id}`}
+            aria-label="시험지 출력"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-500 active:bg-stone-200"
+          >
+            <PrinterIcon className="h-5 w-5" />
+          </Link>
+        )}
       </header>
 
       <div className="space-y-2.5 px-5 pb-28 pt-3">

@@ -14,6 +14,29 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* 인쇄(시험지 출력): 화면에선 print-area를 화면 밖에 두되 이미지는 로드되게 하고,
+   인쇄 시엔 no-print를 숨기고 print-area만 흐름에 노출 */
+@page {
+  margin: 14mm;
+}
+.print-area {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    position: static;
+    left: auto;
+  }
+}
+
 body {
   margin: 0;
   background-color: #faf6f1;

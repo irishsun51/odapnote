@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import ProblemCard, { type ProblemRow } from '../components/ProblemCard'
+import PrinterIcon from '../components/PrinterIcon'
 import { getFavLimit } from '../lib/settings'
 
 export default function Favorites() {
@@ -25,10 +26,19 @@ export default function Favorites() {
     <div className="mx-auto min-h-screen max-w-md">
       <header className="flex items-center gap-3 px-5 pb-2 pt-6">
         <Link to="/" className="text-stone-400">←</Link>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-bold tracking-tight text-stone-800">즐겨찾기</h1>
           <p className="text-xs text-stone-400">최대 {favLimit}개까지</p>
         </div>
+        {list.length > 0 && (
+          <Link
+            to="/print?fav=1"
+            aria-label="시험지 출력"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-500 active:bg-stone-200"
+          >
+            <PrinterIcon className="h-5 w-5" />
+          </Link>
+        )}
       </header>
       <div className="space-y-2.5 px-5 pb-28 pt-3">
         {list.map((p) => <ProblemCard key={p.id} p={p} />)}

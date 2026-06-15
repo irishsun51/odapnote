@@ -9,6 +9,7 @@ import Settings from './pages/Settings'
 import Workbooks from './pages/Workbooks'
 import WorkbookList from './pages/WorkbookList'
 import Solutions from './pages/Solutions'
+import Print from './pages/Print'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="/settings" element={<Settings />} />
       <Route path="/workbooks" element={<Workbooks />} />
       <Route path="/workbook/:id" element={<WorkbookList />} />
+      <Route path="/print" element={<Print />} />
     </Routes>
   )
 }
