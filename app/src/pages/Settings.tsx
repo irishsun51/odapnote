@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 import {
   FAV_LIMIT_DEFAULT,
   HOME_LIMIT_DEFAULT,
@@ -16,6 +17,11 @@ export default function Settings() {
   const [fav, setFav] = useState(String(getFavLimit()))
   const [reasons, setRs] = useState<string[]>(getReasons())
   const [draft, setDraft] = useState('')
+  const [email, setEmail] = useState<string | null>(null)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email ?? null))
+  }, [])
 
   function commitNum(raw: string, dflt: number, save: (n: number) => void, set: (s: string) => void) {
     const n = parseInt(raw, 10)
@@ -122,6 +128,19 @@ export default function Settings() {
             </button>
           </div>
           <p className="mt-2 text-xs text-stone-400">오답 등록·재시도 기록에서 고르는 사유 목록이에요.</p>
+        </section>
+
+        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+          <h2 className="mb-2 text-sm font-semibold text-stone-500">계정</h2>
+          <div className="flex items-center justify-between gap-3">
+            <span className="min-w-0 truncate text-stone-800">{email ?? '—'}</span>
+            <button
+              onClick={() => supabase.auth.signOut()}
+              className="shrink-0 text-sm font-medium text-stone-400 active:text-rose-500"
+            >
+              로그아웃
+            </button>
+          </div>
         </section>
       </div>
     </div>
