@@ -8,14 +8,18 @@ const SUBJECT = '수학'
 
 function Count({ node }: { node: TreeNode }) {
   if (node.total === 0) return null
-  const cls = node.active > 0 ? 'text-rose-500' : 'text-stone-400'
   return (
     <Link
       to={`/category/${node.id}`}
       onClick={(e) => e.stopPropagation()}
-      className={`shrink-0 text-sm font-semibold ${cls}`}
+      className="flex shrink-0 items-center gap-1 text-sm active:opacity-60"
     >
-      ({node.active}/{node.total})
+      <span>
+        {node.active > 0 && <span className="font-semibold text-rose-500">{node.active}</span>}
+        {node.active > 0 && <span className="text-stone-300"> / </span>}
+        <span className="text-stone-400">{node.total}</span>
+      </span>
+      <span className="text-stone-300">›</span>
     </Link>
   )
 }
@@ -80,7 +84,7 @@ export default function Categories() {
         <Link to="/" className="text-stone-400">←</Link>
         <div>
           <h1 className="text-xl font-bold tracking-tight text-stone-800">단원별 오답</h1>
-          <p className="text-xs text-stone-400">(진행중/전체) · 숫자를 누르면 목록</p>
+          <p className="text-xs text-stone-400">빨간 숫자가 진행중 오답 수예요</p>
         </div>
       </header>
       <div className="px-3 pb-24">
