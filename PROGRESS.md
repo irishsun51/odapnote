@@ -15,17 +15,20 @@
 | 모델 선정 근거 | `C:\Projects\odap\odap_kaggle\trial_history.md` 시도 15 |
 
 ## 인프라
+- **배포 (2026-06-16 완료)**: **Vercel** — 고정 주소 `https://odapnote.vercel.app`. GitHub `irishsun51/odapnote`(master) 연결, **master push 시 자동 재배포**. Root Directory=`app`, env(`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`)는 Vercel에 설정. SPA 폴백 `app/vercel.json` rewrite. 실기기 로그인 확인됨. → **cloudflared 터널 더는 불필요**(아래 섹션은 레거시).
 - **Supabase**: ref `amyflpqszlzffhhvowvc` (Seoul, 무료). 마이그레이션 0001~0007 적용.
   - **0007**: `solutions`(정답 풀이 사진, problem_id cascade) + RLS. ⚠️ DB 비번 없어 `db push` 대신 Management API로 SQL 적용 + `schema_migrations`에 0007 수기 기록함(향후 db push 정합).
   - **0005**: 음수의 제곱근 유형을 4.이차방정식 → 3.복소수로 이동 (쎈·비상 교과서 목차 기준)
   - **0006**: `problems.favorited_at timestamptz` 추가 — 즐겨찾기(플래그+날짜 겸용, null=아님)
   - allowed_emails: `irishsun51@gmail.com`만. 아이 계정 정해지면 SQL 추가 + Google 테스트 사용자 등록
-  - **Auth 설정**: Site URL `http://localhost:5173`, 리다이렉트 허용목록에 localhost·192.168.124.124·터널주소. (Management API로 PATCH 가능)
+  - **Auth 설정 (2026-06-16 갱신)**: Site URL `https://odapnote.vercel.app`, 리다이렉트 허용목록 = `http://localhost:5173`(개발) + `https://odapnote.vercel.app` + `/**`. (Management API `/config/auth` PATCH로 변경함). 로그인은 `redirectTo: location.origin` 사용([AuthGate.tsx]).
 - **Edge Functions**: `classify`(분류), `daily_humor`(오늘의 카드 유머/퀴즈). Gemini `gemini-3-flash-preview`.
 - **Gemini 키**: PC 레지스트리 env `GEMINI_API_KEY` (무료등급, 실서비스 전 유료 전환)
 - **커리큘럼**: 수학 > 공통수학1(대4/중11/세122) · 공통수학2(대3/중10/세134) 시드됨. 고2 과목은 시드 추가 시 트리에 자동 등장.
 
-## 아이패드 접속 (중요 — 매 세션 재설정 필요)
+## 아이패드 접속 (배포 후: 그냥 https://odapnote.vercel.app)
+**이제 고정 주소로 접속** — 터널 불필요. 아래는 로컬 dev를 아이패드에서 볼 때만 쓰는 레거시 우회법.
+
 LAN 직접접속(192.168.124.124:5173)은 **iCloud 비공개 릴레이/공용Wi-Fi 격리로 사파리에서 막힘**. → **cloudflared 임시 터널로 우회**:
 ```powershell
 cd C:\Projects\odap\odapnote
@@ -70,9 +73,10 @@ npx supabase functions deploy <name>
 
 ## 다음 할 일 (다음 세션 우선)
 1. ~~설정 화면 / 문제집 관리 / 상세 수정·삭제 / 정답 풀이 등록~~ ✅ 전부 완료 (아래 "설정/관리 설계 결정").
-2. **실기기 검증** — 미검증분: 문제집 오답수 집계·문제집 변경·삭제(사진 제거)·문제집별 목록·정답 풀이 등록/조회/삭제·상세 📎·**시험지 출력(인쇄/PDF)**.
-3. Vercel 배포 (고정 주소 + PWA), 클리어 콘페티, 온보딩
-4. Plan 2: 오프라인 큐·통계 (시험지 출력은 아래대로 선구현)
+2. ~~Vercel 배포(고정 주소)~~ ✅ 완료 (`https://odapnote.vercel.app`, 로그인 확인). PWA(홈화면 설치)는 미설정 — 추후.
+3. **실기기 검증** — 배포본에서: 문제집 변경·삭제(사진 제거)·정답 풀이 등록/삭제·시험지 출력(인쇄/PDF)·딥링크 새로고침. (로그인은 확인됨)
+4. 클리어 콘페티, 온보딩
+5. Plan 2: 오프라인 큐·통계 (시험지 출력은 아래대로 선구현)
 
 ## 시험지 출력 (2026-06-15 구현 — Plan 2에서 선구현)
 - `/print` 화면. 쿼리파라미터로 대상 풀 결정: `?node=<id>`(단원, fineIds 확장)·`?workbook=<id>`·`?fav=1`·없으면 전체.
